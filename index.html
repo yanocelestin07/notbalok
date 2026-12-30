@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CatatDrum — Pencatat Not Balok Drum Cepat untuk Manggung</title>
+  <meta name="theme-color" content="#d97706" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CatatDrum" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header / Transport Bar -->
+    <header class="topbar no-print">
+      <div class="topbar-left">
+        <button id="btnToggleSetlist" class="icon-btn" title="Daftar Lagu / Setlist (L)" aria-label="Buka Setlist">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/>
+          </svg>
+          <span class="btn-label">Setlist</span>
+        </button>
+
+        <div class="brand" title="CatatDrum">
+          <svg class="brand-mark" viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+            <rect width="28" height="28" rx="6" fill="currentColor" opacity="0.1"/>
+            <line x1="5" y1="9" x2="23" y2="9" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+            <line x1="5" y1="14" x2="23" y2="14" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+            <line x1="5" y1="19" x2="23" y2="19" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+            <ellipse cx="12.5" cy="18.5" rx="3.4" ry="2.3" transform="rotate(-18 12.5 18.5)" fill="var(--accent)"/>
+            <line x1="15.5" y1="17.6" x2="15.5" y2="6.5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M18.5 7l4 4M22.5 7l-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-name">CatatDrum</span>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="song-meta-inputs">
+          <input id="inputSongTitle" type="text" class="meta-input title-input" placeholder="Judul Lagu..." aria-label="Judul Lagu" />
+          <input id="inputSongArtist" type="text" class="meta-input artist-input" placeholder="Artis / Band" aria-label="Artis" />
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="transport-group">
+          <button id="btnPlay" class="play-btn" title="Putar / Hentikan (Space)">
+            <svg id="iconPlay" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+            <svg id="iconStop" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="hidden"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+            <span id="playBtnText">Putar</span>
+          </button>
+
+          <button id="btnRecordLive" class="rec-btn" title="Rekam ketukan drum secara live (Shift+R)">
+            <span class="rec-dot"></span>
+            <span id="recBtnText">Rekam</span>
+          </button>
+
+          <button id="btnLoopBar" class="chip-btn" title="Ulang birama aktif saja">
+            <span>Loop Bar</span>
+          </button>
+
+          <button id="btnCountIn" class="chip-btn active" title="Hitung 1 bar sebelum mulai">
+            <span>Count-in</span>
+          </button>
+
+          <button id="btnVoiceCountIn" class="chip-btn active" title="Suara hitungan 'One, Two, Three, Four!' saat count-in">
+            <span>1-2-3-4</span>
+          </button>
+
+          <button id="btnVoiceCue" class="chip-btn" title="Ucapkan aba-aba/cue lagu (Guitar, Chorus, Stop!) saat diputar">
+            <span>Voice Cue</span>
+          </button>
+
+          <button id="btnMetronome" class="chip-btn active" title="Bunyikan metronom / click track">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 21h14L15 3H9L5 21z"/><line x1="12" y1="17" x2="17" y2="8"/>
+            </svg>
+            <span>Click</span>
+          </button>
+
+          <div class="bpm-control" title="Tempo (BPM)">
+            <button id="btnBpmMinus" class="mini-step" aria-label="Kurangi BPM">−</button>
+            <input id="inputBpm" type="number" min="40" max="260" value="120" aria-label="BPM" />
+            <span class="bpm-unit">BPM</span>
+            <button id="btnBpmPlus" class="mini-step" aria-label="Tambah BPM">+</button>
+          </div>
+
+          <button id="btnTapTempo" class="chip-btn tap-btn" title="Ketuk berulang untuk ukur tempo (T)">
+            <span>Tap</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btnUndo" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+          </svg>
+        </button>
+
+        <button id="btnRedo" class="icon-btn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
+          </svg>
+        </button>
+
+        <button id="btnTheme" class="icon-btn" title="Ganti Tema Kertas / Panggung Gelap" aria-label="Ganti Tema">
+          <svg id="iconMoon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="iconSun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+
+        <button id="btnOpenRealDrum" class="realdrum-top-btn" title="Buka Real Drum (Rekam ketukan khusus HP / layar sentuh)">
+          <span>🥁</span>
+          <span class="btn-label">Real Drum</span>
+        </button>
+
+        <button id="btnInstallApp" class="install-btn hidden" title="Install CatatDrum ke HP / layar utama">
+          <span>Install</span>
+        </button>
+
+        <button id="btnStageMode" class="stage-btn" title="Mode Manggung Layar Penuh (F)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+            <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+          <span>Manggung</span>
+        </button>
+
+        <div class="dropdown-wrap">
+          <button id="btnMoreMenu" class="icon-btn" title="Menu Simpan / Cetak / Bantuan" aria-label="Menu lainnya">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>
+            </svg>
+          </button>
+          <div id="moreMenu" class="dropdown-menu hidden">
+            <button id="menuInstallApp" class="menu-item">Install ke HP / Layar Utama</button>
+            <button id="menuOpenRealDrum" class="menu-item">Buka Real Drum (Rekam HP)</button>
+            <div class="menu-sep"></div>
+            <button id="menuPrint" class="menu-item">Cetak / Simpan PDF (Ctrl+P)</button>
+            <button id="menuExportSvg" class="menu-item">Ekspor Not Balok (.SVG)</button>
+            <button id="menuExportPng" class="menu-item">Ekspor Gambar (.PNG)</button>
+            <div class="menu-sep"></div>
+            <button id="menuExportJson" class="menu-item">Backup Setlist (.JSON)</button>
+            <button id="menuImportJson" class="menu-item">Import Setlist (.JSON)</button>
+            <div class="menu-sep"></div>
+            <button id="menuLegend" class="menu-item">Legenda Simbol Drum</button>
+            <button id="menuShortcuts" class="menu-item">Shortcut Keyboard (?)</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hidden file input for JSON import -->
+    <input id="fileImportJson" type="file" accept=".json,application/json" class="hidden" />
+
+    <!-- Main Content Layout -->
+    <div class="workspace">
+      <!-- Collapsible Setlist Sidebar -->
+      <aside id="setlistPanel" class="setlist-panel no-print">
+        <div class="panel-header">
+          <div>
+            <h2>Setlist Manggung</h2>
+            <p id="setlistCount" class="panel-sub">0 lagu</p>
+          </div>
+          <button id="btnNewSong" class="primary-sm-btn" title="Tambah lagu baru">+ Lagu</button>
+        </div>
+
+        <div class="setlist-search-wrap">
+          <input id="inputSearchSong" type="text" class="search-input" placeholder="Cari judul / artis..." />
+        </div>
+
+        <ul id="songList" class="song-list"></ul>
+
+        <div class="panel-footer">
+          <div class="save-indicator">
+            <span class="dot-saved"></span>
+            <span id="saveStatus">Tersimpan otomatis</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Column: Sheet Music + Quick Editor -->
+      <main class="main-column">
+        <!-- Sheet Music Toolbar -->
+        <div class="sheet-toolbar no-print">
+          <div class="toolbar-group">
+            <label class="inline-field">
+              <span>Birama</span>
+              <select id="selectTimeSig" title="Tanda birama">
+                <option value="4/4">4/4</option>
+                <option value="3/4">3/4</option>
+                <option value="2/4">2/4</option>
+                <option value="6/8">6/8</option>
+                <option value="5/4">5/4</option>
+                <option value="7/8">7/8</option>
+                <option value="12/8">12/8</option>
+              </select>
+            </label>
+
+            <label class="inline-field">
+              <span>Bar/Baris</span>
+              <select id="selectBarsPerLine" title="Jumlah birama per baris">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+                <option value="6">6</option>
+                <option value="8">8</option>
+              </select>
+            </label>
+
+            <label class="inline-field">
+              <span>Zoom</span>
+              <div class="zoom-controls">
+                <button id="btnZoomOut" class="mini-step" title="Perkecil">−</button>
+                <span id="zoomLabel">100%</span>
+                <button id="btnZoomIn" class="mini-step" title="Perbesar">+</button>
+              </div>
+            </label>
+
+            <label class="inline-field">
+              <span>Swing</span>
+              <input id="inputSwing" type="range" min="0" max="60" step="5" value="0" title="Persentase feel swing" />
+              <span id="swingLabel" class="swing-val">0%</span>
+            </label>
+          </div>
+
+          <div class="toolbar-group">
+          <button id="btnNoteStyle" class="chip-btn active" title="Ganti tampilan not antara Gambar Drum (ikon) dan Not Balok biasa">
+            <span id="noteStyleText">Not: Gambar</span>
+          </button>
+          <button id="btnOpenNotes" class="chip-btn accent-outline" title="Tambah / lihat catatan lagu & catatan per birama">
+            <span id="notesBtnLabel">+ Catatan</span>
+          </button>
+          <button id="btnToggleRest" class="chip-btn active" title="Tampilkan tanda istirahat otomatis pada not kosong">
+            <span>Tanda Diam</span>
+          </button>
+          <button id="btnViewMode" class="chip-btn accent-outline" title="Ganti tampilan antara Not Balok Penuh dan Peta HP (Ringkas 1 layar)">
+            <span id="viewModeText">Peta HP (Ringkas)</span>
+          </button>
+          <button id="btnAutoCompact" class="chip-btn" title="Otomatis ubah birama yang sama persis jadi % agar chart pendek">
+            <span>Padatkan %</span>
+          </button>
+          <button id="btnOpenLiveRecBar" class="chip-btn rec-outline" title="Buka panel Live Record & Sync MP3 untuk catat ketukan real-time">
+            <span>● Live Record + MP3</span>
+          </button>
+          <button id="btnOpenTemplates" class="chip-btn accent-outline" title="Masukkan pola groove / fill siap pakai">
+            <span>+ Template Groove</span>
+          </button>
+            <button id="btnToggleEditor" class="chip-btn active" title="Tampilkan / sembunyikan panel editor step">
+              <span id="editorToggleText">Sembunyikan Editor</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Record / Tap-to-Chart Bar (hidden until opened) -->
+        <div id="liveRecBar" class="live-rec-bar hidden no-print">
+          <div class="rec-row-top">
+            <div class="rec-status-group">
+              <button id="btnLiveRecToggle" class="rec-btn" title="Mulai / Berhenti Rekam (Shift+R)">
+                <span class="rec-dot"></span>
+                <span id="liveRecToggleText">Mulai Rekam</span>
+              </button>
+              <div class="rec-counter">
+                <span id="recBarBeatDisplay">Bar 1 · Beat 1</span>
+                <div id="recBeatDots" class="rec-beat-dots"></div>
+              </div>
+              <span id="recHitCounter" class="rec-hit-count">0 hit</span>
+            </div>
+
+            <div class="rec-options-inline">
+              <label class="inline-field">
+                <span>Quantize</span>
+                <select id="recQuantize">
+                  <option value="1">1/4</option>
+                  <option value="2" selected>1/8</option>
+                  <option value="4">1/16</option>
+                  <option value="3">Triplet (1/8T)</option>
+                </select>
+              </label>
+
+              <label class="inline-field">
+                <span>Mode</span>
+                <select id="recMode">
+                  <option value="overdub" selected>Overdub (Tumpuk)</option>
+                  <option value="replace">Replace (Timpa Bar)</option>
+                </select>
+              </label>
+
+              <label class="inline-field" title="Geser hasil ketukan kalau terasa telat (nilai minus) atau maju (nilai plus)">
+                <span>Offset</span>
+                <input id="recOffsetMs" type="number" min="-150" max="150" step="10" value="0" class="rec-offset-input" />
+                <span class="bpm-unit">ms</span>
+              </label>
+
+              <button id="btnRecAutoExpand" class="chip-btn active" title="Otomatis tambah birama baru saat melewati bar terakhir">Auto +Bar</button>
+              <button id="btnRecMonitor" class="chip-btn active" title="Bunyikan suara drum saat mengetuk pad/keyboard">Suara</button>
+              <button id="btnCloseLiveRec" class="icon-sm-btn" title="Tutup panel Live Record">✕</button>
+            </div>
+          </div>
+
+          <!-- Optional Local Audio Backing Track Sync -->
+          <div class="rec-row-audio">
+            <input id="fileTrackAudio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" class="hidden" />
+            <button id="btnLoadTrack" class="chip-btn">♫ Muat Lagu MP3/WAV</button>
+            <button id="btnClearTrack" class="icon-sm-btn hidden" title="Lepas file lagu">✕</button>
+            <span id="trackNameLabel" class="track-name-label">Tanpa file lagu (pakai Metronom / putar YouTube di tab sebelah)</span>
+
+            <div id="trackControls" class="track-controls hidden">
+              <button id="btnTrackPlay" class="chip-btn">▶</button>
+              <input id="trackSeek" type="range" min="0" max="100" step="0.1" value="0" class="track-seek" />
+              <span id="trackTimeLabel" class="track-time">0:00 / 0:00</span>
+              <select id="trackSpeed" class="bar-select" title="Kecepatan putar lagu (perlambat untuk fill cepat!)">
+                <option value="0.5">0.5×</option>
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1×</option>
+              </select>
+              <label class="inline-field" title="Volume lagu MP3">
+                <span>Vol</span>
+                <input id="trackVol" type="range" min="0" max="1" step="0.05" value="0.7" class="track-vol" />
+              </label>
+              <button id="btnTrackSyncPlay" class="chip-btn active" title="Ikut putar MP3 saat menekan tombol Putar / Space">Sync Play</button>
+              <button id="btnSetTrackAnchor" class="chip-btn" title="Tandai posisi MP3 saat ini sebagai awal Bar 1">Set Awal</button>
+              <span id="trackAnchorLabel" class="track-time" title="Detik mulai MP3 untuk Bar 1">0.0s</span>
+            </div>
+            <audio id="backingAudio" preload="auto" class="hidden"></audio>
+          </div>
+
+          <!-- Tactile Drum Pads + Live Cue Stampers -->
+          <div class="rec-row-pads">
+            <div id="recDrumPads" class="rec-drum-pads"></div>
+            <div class="rec-live-cues">
+              <span class="quick-cue-label">Cue Live:</span>
+              <button type="button" class="cue-chip sec" data-kind="section" data-val="Intro">Intro</button>
+              <button type="button" class="cue-chip sec" data-kind="section" data-val="Verse 1">Verse 1</button>
+              <button type="button" class="cue-chip sec" data-kind="section" data-val="Verse 2">Verse 2</button>
+              <button type="button" class="cue-chip sec reff" data-kind="section" data-val="Reff">Reff</button>
+              <button type="button" class="cue-chip diam" data-kind="diam" data-val="DIAM">DIAM</button>
+              <button type="button" class="cue-chip" data-kind="cue" data-val="1-2-3-4!">1-2-3-4!</button>
+              <button type="button" class="cue-chip" data-kind="cue" data-val="Guitar">Guitar</button>
+              <button type="button" class="cue-chip" data-kind="cue" data-val="Stop!">Stop!</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage Mode Floating Bar (only visible in stage mode) -->
+        <div id="stageBar" class="stage-bar hidden no-print">
+          <div class="stage-bar-left">
+            <button id="btnStagePrevSong" class="stage-ctrl-btn" title="Lagu sebelumnya">← Prev</button>
+            <div class="stage-song-info">
+              <span id="stageSongTitle">Judul Lagu</span>
+              <span id="stageSongMeta">120 BPM · 4/4</span>
+            </div>
+            <button id="btnStageNextSong" class="stage-ctrl-btn" title="Lagu berikutnya">Next →</button>
+          </div>
+
+          <div class="stage-bar-center">
+            <button id="btnStagePlay" class="play-btn">▶ Putar</button>
+            <button id="btnStageViewMode" class="stage-ctrl-btn">Peta HP</button>
+            <button id="btnStageMetronome" class="stage-ctrl-btn active">Click</button>
+            <button id="btnStageAutoScroll" class="stage-ctrl-btn">Auto-Scroll</button>
+            <button id="btnStageZoomOut" class="stage-ctrl-btn">A−</button>
+            <button id="btnStageZoomIn" class="stage-ctrl-btn">A+</button>
+            <button id="btnStageTheme" class="stage-ctrl-btn">Tema</button>
+          </div>
+
+          <div class="stage-bar-right">
+            <span id="wakeLockBadge" class="wake-badge hidden" title="Layar dijaga tetap menyala">Layar Aktif</span>
+            <button id="btnExitStage" class="stage-exit-btn">Keluar (Esc)</button>
+          </div>
+        </div>
+
+        <!-- Scrollable Sheet Music Paper Area -->
+        <div id="sheetScroll" class="sheet-scroll">
+          <div id="sheetPaper" class="sheet-paper">
+            <!-- Printed & Live Song Header -->
+            <div class="chart-header">
+              <div class="chart-header-left">
+                <h1 id="chartTitleDisplay" class="chart-title">Judul Lagu</h1>
+                <div class="chart-subtitle">
+                  <span id="chartArtistDisplay"></span>
+                </div>
+              </div>
+              <div class="chart-header-right">
+                <div class="chart-badge" id="chartTempoBadge">♩ = 120</div>
+                <div class="chart-badge" id="chartTimeSigBadge">4/4</div>
+                <div class="chart-badge hidden" id="chartKeyBadge"></div>
+              </div>
+            </div>
+
+            <!-- Multi-line Song Notes (editable live & visible on print / stage / HP) -->
+            <div class="chart-memo-wrap">
+              <textarea id="inputSongNotes" class="chart-memo-input" rows="1" placeholder="+ Tambah catatan manggung (misal: Key C · Intro gitar 4 bar · ending stop di ketukan 1 · pakai stick 5A)..."></textarea>
+              <div id="chartNotesDisplay" class="chart-notes-print"></div>
+            </div>
+
+            <!-- Compact Drum Key Reference (dynamically shows icons or classic symbols) -->
+            <div id="printLegend" class="print-legend"></div>
+
+            <!-- Live SVG Drum Notation -->
+            <div id="notationContainer" class="notation-container"></div>
+
+            <!-- Compact Phone / Gig Map View (1-screen summary for mobile & 1-page PDF) -->
+            <div id="phoneMapContainer" class="phone-map-container hidden"></div>
+
+            <!-- Empty bar hint -->
+            <div class="sheet-actions no-print">
+              <button id="btnAddBarBottom" class="add-bar-btn">+ Tambah Birama</button>
+              <button id="btnDupBarBottom" class="add-bar-btn">Duplikat Bar Aktif</button>
+              <button id="btnAddSimileBottom" class="add-bar-btn">+ Bar Ulang (%)</button>
+              <button id="btnAddDiamBottom" class="add-bar-btn">+ Bar DIAM</button>
+              <button id="btnAddSlashBottom" class="add-bar-btn">+ Bar Slash</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Fast Step Editor Drawer -->
+        <section id="editorDrawer" class="editor-drawer no-print">
+          <!-- Selected Bar Controls -->
+          <div class="editor-topbar">
+            <div class="editor-bar-nav">
+              <button id="btnPrevBar" class="icon-sm-btn" title="Birama sebelumnya (Shift+Tab)">‹</button>
+              <span id="activeBarLabel" class="active-bar-label">Bar 1</span>
+              <button id="btnNextBar" class="icon-sm-btn" title="Birama berikutnya (Tab)">›</button>
+            </div>
+
+            <div class="editor-bar-meta">
+              <input id="inputSection" type="text" class="bar-input section-input" list="sectionPresets" placeholder="Bagian (Intro/Verse...)" title="Nama bagian lagu di atas birama ini" />
+              <datalist id="sectionPresets">
+                <option value="Intro"></option>
+                <option value="Verse 1"></option>
+                <option value="Verse 2"></option>
+                <option value="Verse 3"></option>
+                <option value="Pre-Reff"></option>
+                <option value="Reff"></option>
+                <option value="Reff 2"></option>
+                <option value="Chorus"></option>
+                <option value="Bridge"></option>
+                <option value="Interlude"></option>
+                <option value="Solo"></option>
+                <option value="DIAM"></option>
+                <option value="Break"></option>
+                <option value="Outro"></option>
+                <option value="Ending"></option>
+              </datalist>
+
+              <input id="inputCue" type="text" class="bar-input cue-input" list="cuePresets" placeholder="Cue (Stop!/Build/4x...)" title="Catatan singkat / aba-aba di atas birama ini" />
+              <input id="inputBarNote" type="text" class="bar-input bar-note-input" placeholder="+ Catatan bar ini..." title="Catatan bebas di bawah birama ini (muncul di not balok & Peta HP)" />
+              <datalist id="cuePresets">
+                <option value="Stop!"></option>
+                <option value="Build up"></option>
+                <option value="Half-time"></option>
+                <option value="Double-time"></option>
+                <option value="Fill in"></option>
+                <option value="Crash!"></option>
+                <option value="Pelan (p)"></option>
+                <option value="Kencang (f)"></option>
+                <option value="2x"></option>
+                <option value="4x"></option>
+                <option value="Semua hit"></option>
+                <option value="Drum masuk"></option>
+              </datalist>
+
+              <select id="selectSubdiv" class="bar-select" title="Resolusi subdivisi birama ini">
+                <option value="1">1/4 (Seperempat)</option>
+                <option value="2">1/8 (Seperdelapan)</option>
+                <option value="4" selected>1/16 (Seperenambelas)</option>
+                <option value="3">Triplet (1/8T)</option>
+              </select>
+
+              <select id="selectBarMode" class="bar-select" title="Jenis tampilan birama">
+                <option value="notes">Not Balok</option>
+                <option value="simile">% Ulang Bar</option>
+                <option value="slash">Slash / Groove</option>
+              </select>
+            </div>
+
+            <div class="editor-bar-tools">
+              <button id="btnRepeatStart" class="toggle-mini" title="Tanda mulai ulang (|:)">|:</button>
+              <button id="btnRepeatEnd" class="toggle-mini" title="Tanda akhir ulang (:|)">:|</button>
+              <input id="inputRepeatCount" type="text" class="repeat-count-input hidden" placeholder="2x" maxlength="5" title="Jumlah pengulangan (mis. 2x, 4x)" />
+
+              <div class="divider-v-sm"></div>
+
+              <button id="btnArticMode" class="toggle-mini" title="Mode klik: Normal / Aksen (>) / Ghost ( )">
+                <span id="articModeLabel">Normal</span>
+              </button>
+              <button id="btnCopyBar" class="icon-sm-btn" title="Copy birama (Ctrl+C)">Copy</button>
+              <button id="btnPasteBar" class="icon-sm-btn" title="Paste ke birama ini (Ctrl+V)">Paste</button>
+              <button id="btnDupBar" class="icon-sm-btn" title="Duplikat birama (Ctrl+D)">Dup</button>
+              <button id="btnClearBar" class="icon-sm-btn" title="Kosongkan isi birama">Bersih</button>
+              <button id="btnAddBar" class="icon-sm-btn primary-text" title="Sisipkan birama baru setelah ini">+ Bar</button>
+              <button id="btnDeleteBar" class="icon-sm-btn danger-text" title="Hapus birama ini">Hapus</button>
+            </div>
+          </div>
+
+          <!-- Quick Cue Chips (1-klik tempel aba-aba / kode bagian lagu) -->
+          <div id="quickCueStrip" class="quick-cue-strip">
+            <span class="quick-cue-label">Bagian & Cue:</span>
+            <button type="button" class="cue-chip sec" data-kind="section" data-val="Intro">Intro</button>
+            <button type="button" class="cue-chip sec" data-kind="section" data-val="Verse 1">Verse 1</button>
+            <button type="button" class="cue-chip sec" data-kind="section" data-val="Verse 2">Verse 2</button>
+            <button type="button" class="cue-chip sec" data-kind="section" data-val="Pre-Reff">Pre-Reff</button>
+            <button type="button" class="cue-chip sec reff" data-kind="section" data-val="Reff">Reff</button>
+            <button type="button" class="cue-chip sec" data-kind="section" data-val="Bridge">Bridge</button>
+            <button type="button" class="cue-chip sec" data-kind="section" data-val="Solo">Solo</button>
+            <button type="button" class="cue-chip sec" data-kind="section" data-val="Outro">Outro</button>
+            <button type="button" class="cue-chip diam" data-kind="diam" data-val="DIAM">DIAM</button>
+            <button type="button" class="cue-chip" data-kind="cue" data-val="One Two Three Four">1-2-3-4!</button>
+            <button type="button" class="cue-chip" data-kind="cue" data-val="Guitar">Guitar</button>
+            <button type="button" class="cue-chip" data-kind="cue" data-val="Guitar Solo">Guitar Solo</button>
+            <button type="button" class="cue-chip" data-kind="cue" data-val="Vocal Masuk">Vocal Masuk</button>
+            <button type="button" class="cue-chip" data-kind="cue" data-val="Drum Masuk">Drum Masuk</button>
+            <button type="button" class="cue-chip" data-kind="cue" data-val="Stop!">Stop!</button>
+            <button type="button" class="cue-chip" data-kind="cue" data-val="Build up">Build up</button>
+            <button type="button" class="cue-chip" data-kind="cue" data-val="Fill in">Fill in</button>
+          </div>
+
+          <!-- Quick Special Mode Notice (when bar is % or slash) -->
+          <div id="specialBarBanner" class="special-bar-banner hidden">
+            <span id="specialBarMsg">Birama ini disetel sebagai Ulang Bar Sebelumnya (%).</span>
+            <button id="btnSwitchToNotes" class="chip-btn">Ubah ke Not Balok</button>
+          </div>
+
+          <!-- Step Sequencer Grid -->
+          <div id="stepGridWrap" class="step-grid-wrap">
+            <div id="stepGrid" class="step-grid"></div>
+          </div>
+
+          <!-- Quick hint bar -->
+          <div class="editor-hints">
+            <span>Klik kotak = isi not · <strong>Klik kanan</strong> / Shift+klik = Aksen <code>&gt;</code> atau Ghost <code>()</code> · <strong>Space</strong> = Putar · <strong>T</strong> = Tap Tempo · <strong>K/S/H/O/R/C/1/2/3/X/P</strong> = catat cepat di kursor · <strong>Ctrl+Z</strong> = Undo</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Template Groove Modal -->
+  <div id="modalTemplates" class="modal-backdrop hidden no-print">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Template Groove & Fill Siap Pakai</h3>
+          <p class="modal-sub">Klik untuk mengisi birama aktif — atau centang tambah sebagai birama baru.</p>
+        </div>
+        <button class="modal-close" data-close="modalTemplates" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-toolbar">
+        <label class="checkbox-label">
+          <input id="chkInsertNewBar" type="checkbox" />
+          <span>Tambahkan sebagai birama baru setelah bar aktif</span>
+        </label>
+        <div id="templateFilterTabs" class="filter-tabs">
+          <button class="filter-tab active" data-cat="all">Semua</button>
+          <button class="filter-tab" data-cat="groove">Groove</button>
+          <button class="filter-tab" data-cat="fill">Fill</button>
+          <button class="filter-tab" data-cat="hit">Break / Hit</button>
+        </div>
+      </div>
+      <div id="templateGrid" class="template-grid"></div>
+    </div>
+  </div>
+
+  <!-- Legend Modal -->
+  <div id="modalLegend" class="modal-backdrop hidden no-print">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Legenda Not Balok Drum</h3>
+        <button class="modal-close" data-close="modalLegend" aria-label="Tutup">✕</button>
+      </div>
+      <div id="legendContent" class="legend-grid"></div>
+    </div>
+  </div>
+
+  <!-- Shortcuts Modal -->
+  <div id="modalShortcuts" class="modal-backdrop hidden no-print">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Shortcut Keyboard Cepat</h3>
+        <button class="modal-close" data-close="modalShortcuts" aria-label="Tutup">✕</button>
+      </div>
+      <div class="shortcuts-grid">
+        <div class="shortcut-row"><kbd>Space</kbd><span>Putar / Hentikan playback</span></div>
+        <div class="shortcut-row"><kbd>Shift+R</kbd><span>Mulai / Hentikan Live Record</span></div>
+        <div class="shortcut-row"><kbd>T</kbd><span>Tap Tempo (ukur BPM)</span></div>
+        <div class="shortcut-row"><kbd>←</kbd> <kbd>→</kbd><span>Pindah ketukan (step) aktif</span></div>
+        <div class="shortcut-row"><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd><span>Pindah birama berikutnya / sebelumnya</span></div>
+        <div class="shortcut-row"><kbd>K</kbd> atau <kbd>B</kbd><span>Toggle Kick (Bass Drum)</span></div>
+        <div class="shortcut-row"><kbd>S</kbd><span>Toggle Snare Drum</span></div>
+        <div class="shortcut-row"><kbd>G</kbd><span>Toggle Ghost Snare <code>(●)</code></span></div>
+        <div class="shortcut-row"><kbd>X</kbd><span>Toggle Cross-stick / Rim</span></div>
+        <div class="shortcut-row"><kbd>H</kbd><span>Toggle Hi-Hat Closed</span></div>
+        <div class="shortcut-row"><kbd>O</kbd><span>Toggle Hi-Hat Open</span></div>
+        <div class="shortcut-row"><kbd>P</kbd><span>Toggle Hi-Hat Pedal</span></div>
+        <div class="shortcut-row"><kbd>R</kbd><span>Toggle Ride Cymbal</span></div>
+        <div class="shortcut-row"><kbd>C</kbd><span>Toggle Crash Cymbal</span></div>
+        <div class="shortcut-row"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd><span>Toggle Tom 1 / Tom 2 / Floor Tom</span></div>
+        <div class="shortcut-row"><kbd>A</kbd><span>Toggle Aksen <code>&gt;</code> di step aktif</span></div>
+        <div class="shortcut-row"><kbd>Delete</kbd><span>Kosongkan semua not di step aktif</span></div>
+        <div class="shortcut-row"><kbd>Ctrl+D</kbd><span>Duplikat birama aktif</span></div>
+        <div class="shortcut-row"><kbd>Ctrl+C</kbd> / <kbd>Ctrl+V</kbd><span>Copy / Paste birama</span></div>
+        <div class="shortcut-row"><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd><span>Undo / Redo</span></div>
+        <div class="shortcut-row"><kbd>F</kbd><span>Masuk / Keluar Mode Manggung</span></div>
+        <div class="shortcut-row"><kbd>Ctrl+P</kbd><span>Cetak / Simpan PDF A4</span></div>
+        <div class="shortcut-row"><kbd>?</kbd><span>Buka daftar shortcut ini</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes / Catatan Modal -->
+  <div id="modalNotes" class="modal-backdrop hidden no-print">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Catatan Lagu & Catatan Birama</h3>
+          <p class="modal-sub">Tulis pengingat manggung, urutan lagu, atau catatan khusus di tiap birama. Ikut tampil di Peta HP & PDF.</p>
+        </div>
+        <button class="modal-close" data-close="modalNotes" aria-label="Tutup">✕</button>
+      </div>
+      <div class="notes-modal-body">
+        <div class="notes-section">
+          <label class="notes-label" for="modalSongNotesInput">Catatan Utama Lagu</label>
+          <textarea id="modalSongNotesInput" class="notes-textarea" rows="3" placeholder="Contoh:&#10;- Key C · Tempo feel santai&#10;- Tunggu vokal 2 bar baru masuk&#10;- Ending stop bareng gitar di ketukan 1"></textarea>
+        </div>
+
+        <div class="notes-section">
+          <div class="notes-section-head">
+            <label class="notes-label">Catatan per Birama</label>
+            <span id="barNotesCountLabel" class="panel-sub">0 catatan</span>
+          </div>
+
+          <div class="note-add-row">
+            <select id="selectNoteBarTarget" class="bar-select" title="Pilih birama"></select>
+            <input id="inputNewBarNote" type="text" class="bar-input note-new-input" placeholder="Tulis catatan (misal: tahan ride pelan, tunggu kode gitar)..." />
+            <button id="btnAddBarNote" type="button" class="primary-sm-btn">+ Tambah</button>
+          </div>
+
+          <div id="barNotesList" class="bar-notes-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right-Click Context Popover (Edit Catatan & Ketukan langsung di posisi kursor) -->
+  <div id="barContextPopover" class="ctx-popover hidden no-print" role="dialog" aria-label="Edit cepat birama">
+    <div class="ctx-head">
+      <div class="ctx-title-wrap">
+        <strong id="ctxTitle">Bar 1</strong>
+        <span id="ctxSubtitle" class="ctx-subtitle">Klik kanan edit cepat</span>
+      </div>
+      <button type="button" id="btnCtxClose" class="modal-close" aria-label="Tutup">✕</button>
+    </div>
+
+    <div class="ctx-tabs">
+      <button type="button" id="btnCtxTabNote" class="ctx-tab active">Edit Catatan</button>
+      <button type="button" id="btnCtxTabBeat" class="ctx-tab">Edit Ketukan</button>
+    </div>
+
+    <!-- Tab 1: Edit Bagian / Cue / Catatan -->
+    <div id="ctxPaneNote" class="ctx-pane">
+      <div class="ctx-quick-row">
+        <button type="button" class="cue-chip sec ctx-sec-pick" data-sec="Intro">Intro</button>
+        <button type="button" class="cue-chip sec ctx-sec-pick" data-sec="Verse 1">Verse 1</button>
+        <button type="button" class="cue-chip sec ctx-sec-pick" data-sec="Verse 2">Verse 2</button>
+        <button type="button" class="cue-chip sec ctx-sec-pick" data-sec="Pre-Reff">Pre-Reff</button>
+        <button type="button" class="cue-chip sec reff ctx-sec-pick" data-sec="Reff">Reff</button>
+        <button type="button" class="cue-chip sec ctx-sec-pick" data-sec="Bridge">Bridge</button>
+        <button type="button" class="cue-chip sec ctx-sec-pick" data-sec="Outro">Outro</button>
+        <button type="button" class="cue-chip diam ctx-sec-pick" data-sec="DIAM">DIAM</button>
+      </div>
+
+      <label class="ctx-field">
+        <span>Bagian</span>
+        <input id="ctxInputSection" type="text" class="bar-input" list="sectionPresets" placeholder="Intro / Verse 1 / Reff / DIAM..." />
+      </label>
+
+      <label class="ctx-field">
+        <span>Cue / Aba-aba</span>
+        <input id="ctxInputCue" type="text" class="bar-input" list="cuePresets" placeholder="Stop! / Build up / Guitar / 4x..." />
+      </label>
+
+      <label class="ctx-field">
+        <span>Catatan</span>
+        <textarea id="ctxInputNote" class="ctx-textarea" rows="2" placeholder="Tulis catatan langsung di sini..."></textarea>
+      </label>
+    </div>
+
+    <!-- Tab 2: Edit Ketukan langsung -->
+    <div id="ctxPaneBeat" class="ctx-pane hidden">
+      <div class="ctx-beat-toolbar">
+        <label class="inline-field">
+          <span>Resolusi</span>
+          <select id="ctxSelectSubdiv" class="bar-select">
+            <option value="1">1/4</option>
+            <option value="2">1/8</option>
+            <option value="4">1/16</option>
+            <option value="3">1/8T</option>
+          </select>
+        </label>
+        <label id="ctxApplyAllWrap" class="checkbox-label hidden" title="Terapkan ketukan yang sama ke semua birama pada kartu bagian ini">
+          <input id="ctxApplyAllChk" type="checkbox" />
+          <span id="ctxApplyAllLabel">Semua bar bagian ini</span>
+        </label>
+        <button type="button" id="btnCtxClearBeat" class="icon-sm-btn">Bersihkan</button>
+      </div>
+      <div id="ctxMiniGridWrap" class="ctx-mini-grid-wrap">
+        <div id="ctxMiniGrid" class="ctx-mini-grid"></div>
+      </div>
+      <div class="ctx-mini-hint">Klik kotak = isi/hapus · Klik kanan = Normal / Aksen &gt; / Ghost ()</div>
+    </div>
+
+    <div class="ctx-footer">
+      <div class="ctx-footer-left">
+        <button type="button" id="btnCtxSetDiam" class="icon-sm-btn danger-text" title="Kosongkan & tandai DIAM">DIAM</button>
+        <button type="button" id="btnCtxOpenStaff" class="icon-sm-btn" title="Buka di tampilan Not Balok Penuh">Not Balok</button>
+        <button type="button" id="btnCtxDupBar" class="icon-sm-btn" title="Duplikat bar ini">Dup</button>
+        <button type="button" id="btnCtxDelBar" class="icon-sm-btn danger-text" title="Hapus bar ini">Hapus</button>
+      </div>
+      <button type="button" id="btnCtxDone" class="primary-sm-btn">Selesai</button>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation (muncul otomatis di layar HP) -->
+  <nav id="mobileNav" class="mobile-nav no-print" aria-label="Navigasi HP">
+    <button type="button" id="mNavSetlist" class="mnav-btn">
+      <span class="mnav-ico">☰</span>
+      <span>Setlist</span>
+    </button>
+    <button type="button" id="mNavMap" class="mnav-btn">
+      <span class="mnav-ico">▤</span>
+      <span>Peta</span>
+    </button>
+    <button type="button" id="mNavRealDrum" class="mnav-btn primary">
+      <span class="mnav-ico">🥁</span>
+      <span>Real Drum</span>
+    </button>
+    <button type="button" id="mNavPlay" class="mnav-btn">
+      <span class="mnav-ico">▶</span>
+      <span id="mNavPlayText">Putar</span>
+    </button>
+    <button type="button" id="mNavNotes" class="mnav-btn">
+      <span class="mnav-ico">✎</span>
+      <span>Catatan</span>
+    </button>
+  </nav>
+
+  <!-- Simple Real Drum Multi-Touch Studio (Rekam ketukan khusus tanpa impor lagu) -->
+  <section id="realDrumOverlay" class="realdrum-overlay hidden no-print" role="dialog" aria-label="Real Drum">
+    <header class="rd-topbar">
+      <div class="rd-left">
+        <button type="button" id="btnRdClose" class="rd-ctrl-btn" title="Kembali ke chart">← Chart</button>
+        <div class="rd-song-meta">
+          <strong id="rdSongTitle">Judul Lagu</strong>
+          <span id="rdStatusText">Siap rekam ketukan</span>
+        </div>
+      </div>
+
+      <div class="rd-center">
+        <button type="button" id="btnRdPlay" class="rd-play-btn" title="Putar hasil rekaman">▶ Putar</button>
+        <button type="button" id="btnRdRec" class="rd-rec-btn" title="Rekam ketukan ke not balok">
+          <span class="rec-dot"></span>
+          <span id="rdRecText">Rekam</span>
+        </button>
+        <div class="rd-beat-box">
+          <span id="rdBarBeat">Bar 1</span>
+          <div id="rdBeatDots" class="rec-beat-dots"></div>
+        </div>
+      </div>
+
+      <div class="rd-right">
+        <button type="button" id="btnRdUndo" class="rd-ctrl-btn" title="Undo rekaman terakhir">↶</button>
+        <div class="rd-bpm-wrap" title="Atur BPM">
+          <button type="button" id="btnRdBpmMinus" class="rd-mini-btn">−</button>
+          <span id="rdBpmLabel">120</span>
+          <button type="button" id="btnRdBpmPlus" class="rd-mini-btn">+</button>
+        </div>
+        <button type="button" id="btnRdTap" class="rd-ctrl-btn" title="Tap tempo">Tap</button>
+      </div>
+    </header>
+
+    <!-- Compact controls strip (quantize, click, count-in, overdub, bar nav) -->
+    <div class="rd-options-bar">
+      <div class="rd-opt-group">
+        <button type="button" id="btnRdClick" class="rd-chip active">Click</button>
+        <button type="button" id="btnRdCountIn" class="rd-chip active">1-2-3-4</button>
+        <button type="button" id="btnRdLoopBar" class="rd-chip">Loop Bar</button>
+        <select id="selectRdQuantize" class="rd-select" title="Quantize ketukan">
+          <option value="1">1/4</option>
+          <option value="2" selected>1/8</option>
+          <option value="4">1/16</option>
+          <option value="3">Triplet</option>
+        </select>
+        <select id="selectRdRecMode" class="rd-select" title="Mode rekam">
+          <option value="overdub" selected>Overdub</option>
+          <option value="replace">Timpa Bar</option>
+        </select>
+      </div>
+
+      <div class="rd-opt-group">
+        <button type="button" id="btnRdPrevBar" class="rd-chip">‹</button>
+        <span id="rdBarSelectLabel" class="rd-bar-pill">Bar 1 / 1</span>
+        <button type="button" id="btnRdNextBar" class="rd-chip">›</button>
+        <button type="button" id="btnRdAddBar" class="rd-chip">+ Bar</button>
+        <button type="button" id="btnRdClearBar" class="rd-chip danger">Kosongkan</button>
+      </div>
+    </div>
+
+    <!-- Live mini preview of active bar + quick section/DIAM stamps -->
+    <div class="rd-preview-strip">
+      <div id="rdLivePreview" class="rd-live-preview"></div>
+      <div class="rd-cue-row">
+        <button type="button" class="cue-chip sec rd-stamp" data-kind="section" data-val="Intro">Intro</button>
+        <button type="button" class="cue-chip sec rd-stamp" data-kind="section" data-val="Verse 1">V1</button>
+        <button type="button" class="cue-chip sec rd-stamp" data-kind="section" data-val="Verse 2">V2</button>
+        <button type="button" class="cue-chip sec rd-stamp" data-kind="section" data-val="Pre-Reff">Pre</button>
+        <button type="button" class="cue-chip sec reff rd-stamp" data-kind="section" data-val="Reff">Reff</button>
+        <button type="button" class="cue-chip sec rd-stamp" data-kind="section" data-val="Bridge">Bridge</button>
+        <button type="button" class="cue-chip diam rd-stamp" data-kind="diam" data-val="DIAM">DIAM</button>
+        <button type="button" class="cue-chip rd-stamp" data-kind="cue" data-val="Fill in">Fill</button>
+        <button type="button" class="cue-chip rd-stamp" data-kind="cue" data-val="Stop!">Stop!</button>
+      </div>
+    </div>
+
+    <!-- Real Drum Kit Multi-Touch Surface -->
+    <div id="rdKitSurface" class="rd-kit-surface">
+      <!-- Top Row: Cymbals -->
+      <div class="rd-row rd-row-cymbals">
+        <button type="button" class="rd-pad cymbal crash" data-inst="crash">
+          <span class="rd-pad-name">CRASH</span>
+          <span class="rd-pad-sub">C</span>
+        </button>
+        <button type="button" class="rd-pad cymbal hihat-open" data-inst="hh_open">
+          <span class="rd-pad-name">OPEN HH</span>
+          <span class="rd-pad-sub">O</span>
+        </button>
+        <button type="button" class="rd-pad cymbal hihat-closed" data-inst="hh_closed">
+          <span class="rd-pad-name">HI-HAT</span>
+          <span class="rd-pad-sub">H</span>
+        </button>
+        <button type="button" class="rd-pad cymbal ride" data-inst="ride">
+          <span class="rd-pad-name">RIDE</span>
+          <span class="rd-pad-sub">R</span>
+        </button>
+      </div>
+
+      <!-- Middle Row: Toms & Rim -->
+      <div class="rd-row rd-row-toms">
+        <button type="button" class="rd-pad drum tom1" data-inst="tom_hi">
+          <span class="rd-pad-name">TOM 1</span>
+          <span class="rd-pad-sub">1</span>
+        </button>
+        <button type="button" class="rd-pad drum tom2" data-inst="tom_mid">
+          <span class="rd-pad-name">TOM 2</span>
+          <span class="rd-pad-sub">2</span>
+        </button>
+        <button type="button" class="rd-pad drum floor" data-inst="tom_floor">
+          <span class="rd-pad-name">FLOOR</span>
+          <span class="rd-pad-sub">3</span>
+        </button>
+      </div>
+
+      <!-- Bottom Row: Snare, Kick (huge center/thumb target), Pedal & Cross-stick -->
+      <div class="rd-row rd-row-main">
+        <button type="button" class="rd-pad drum snare" data-inst="snare">
+          <span class="rd-pad-name">SNARE</span>
+          <span class="rd-pad-sub">S</span>
+        </button>
+        <button type="button" class="rd-pad drum kick" data-inst="kick">
+          <span class="rd-pad-name">KICK</span>
+          <span class="rd-pad-sub">K</span>
+        </button>
+        <div class="rd-side-stack">
+          <button type="button" class="rd-pad mini xstick" data-inst="xstick">
+            <span class="rd-pad-name">RIM / XS</span>
+          </button>
+          <button type="button" class="rd-pad mini pedal" data-inst="hh_pedal">
+            <span class="rd-pad-name">HH PEDAL</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Install Guide Modal (for iPhone / Safari or browsers without native prompt) -->
+  <div id="modalInstallHelp" class="modal-backdrop hidden no-print">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Install CatatDrum ke HP</h3>
+          <p class="modal-sub">Supaya bisa dibuka layar penuh seperti aplikasi & tetap jalan offline di panggung.</p>
+        </div>
+        <button class="modal-close" data-close="modalInstallHelp" aria-label="Tutup">✕</button>
+      </div>
+      <div class="install-help-body">
+        <div class="install-step-box">
+          <strong>Android (Chrome / Edge):</strong>
+          <ol>
+            <li>Buka alamat CatatDrum lewat <code>https://</code> atau hosting (GitHub Pages / Netlify / Vercel).</li>
+            <li>Ketuk menu <strong>⋮</strong> di kanan atas browser.</li>
+            <li>Pilih <strong>"Install app"</strong> atau <strong>"Tambahkan ke layar utama"</strong>.</li>
+          </ol>
+        </div>
+        <div class="install-step-box">
+          <strong>iPhone / iPad (Safari):</strong>
+          <ol>
+            <li>Buka CatatDrum di <strong>Safari</strong>.</li>
+            <li>Ketuk ikon <strong>Bagikan (Share ↑)</strong> di bawah layar.</li>
+            <li>Pilih <strong>"Add to Home Screen / Tambah ke Layar Utama"</strong> → <strong>Add</strong>.</li>
+          </ol>
+        </div>
+        <div class="install-note">
+          💡 Catatan: Di PC lokal (`127.0.0.1`), fitur install hanya muncul di PC tersebut. Supaya bisa diinstall di HP dari mana saja, upload folder ini (gratis) ke <strong>Netlify Drop</strong>, <strong>GitHub Pages</strong>, atau <strong>Vercel</strong> — langsung dapat link <code>https://</code>!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden no-print" role="status" aria-live="polite"></div>
+
+  <script src="templates.js"></script>
+  <script src="audio.js"></script>
+  <script src="notation.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "CatatDrum — Pencatat Not Balok Drum",
+  "short_name": "CatatDrum",
+  "description": "Aplikasi pencatat not balok drum cepat dengan ikon drum, Peta HP, dan Real Drum pad offline untuk manggung.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1e1b18",
+  "theme_color": "#d97706",
+  "lang": "id",
+  "categories": ["music", "utilities"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
